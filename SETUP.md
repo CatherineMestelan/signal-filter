@@ -2,32 +2,30 @@
 
 The website is the `docs/` folder: `index.html` (landing page), `privacy.html`, and `signal-filter.zip` (built by `build.ps1`). GitHub Pages publishes it straight from this repository.
 
-## 1. Pick a newsletter service
+## 1. Where the emails go: a Google Form
 
-The page doesn't store emails itself. Sign-ups go to a newsletter service, which keeps the list, sends the download email, handles unsubscribes, and is where you write the update emails and newsletter. Any service that gives you an **HTML embed form** works, for example Kit, MailerLite or Buttondown. Compare their free plans when you sign up; they change.
+GitHub Pages only shows the page; it can't store anything. Sign-ups are sent to a Google Form, and each email lands as a row in its responses (and in a Google Sheet if you link one).
 
-In the service:
-
-1. Create a sign-up form and open its **HTML / embed code**.
-2. Copy the form's `action="…"` URL and the `name="…"` of its email field.
-3. Turn on **double opt-in** (a "confirm your email" message). It keeps fake addresses off your list and is the safe choice for subscribers in Switzerland and the EU.
-4. Write the **welcome email** (sent after they confirm). Put the download link in it: `https://YOUR-SITE/signal-filter.zip`, plus the four install steps from the page.
+1. At forms.google.com, create a blank form called "Signal Filter sign-ups" with one **Short answer** question: "Email".
+2. In **Settings → Responses**, set "Collect email addresses" to **Do not collect** and make sure sign-in is **not** required. (The page sends the email itself; Google's own collection would ask visitors to log in.)
+3. Click **Send → link** and copy the form's address.
 
 ## 2. Connect the page
 
-Open `docs/index.html`, scroll to the `CONFIG` block near the bottom, and fill in:
+Give the form link to Claude, or do it yourself: open the form, use **⋮ → Get pre-filled link**, type a test email, and copy the link. It contains `entry.123456789=…`. Then in `docs/index.html`, in the `CONFIG` block near the bottom:
 
 ```js
-signupUrl: 'https://…the form action URL…',
-emailField: 'email_address',   // the email field's name from the embed code
-extraFields: {},               // any hidden inputs the embed code includes
+signupUrl: 'https://docs.google.com/forms/d/e/FORM-ID/formResponse',
+emailField: 'entry.123456789',
 ```
 
 Until `signupUrl` is filled in, the page runs in test mode: it shows the download but saves nothing.
 
+To read the sign-ups: open the form → **Responses** (or **Link to Sheets** for a spreadsheet).
+
 ## 3. Fill in the privacy notice
 
-Replace the highlighted `[…]` placeholders in `docs/privacy.html`: your name, city and country, a contact email, the newsletter provider, and the date.
+Replace the highlighted `[…]` placeholders in `docs/privacy.html`: your name, city and country, and a contact email.
 
 ## 4. Publish the changes
 
@@ -39,7 +37,7 @@ git commit -m "Connect sign-up form"
 git push
 ```
 
-Before sharing the link, sign up once yourself to check that the confirmation and welcome emails arrive and the download works.
+Before sharing the link, sign up once yourself and check that your email shows up in the form's responses.
 
 ## Releasing an update
 
@@ -47,7 +45,7 @@ Before sharing the link, sign up once yourself to check that the confirmation an
 2. Run `powershell -ExecutionPolicy Bypass -File build.ps1` to rebuild `docs/signal-filter.zip`.
 3. Update `version` (and `zipSize` if it changed) in the `CONFIG` block of `docs/index.html`.
 4. Commit and push.
-5. Email your list from the newsletter service: what changed, the download link, and the three update steps (replace the folder, click reload on the extensions page, refresh LinkedIn).
+5. Email the people in your sign-up sheet (put them in **Bcc** so they don't see each other's addresses): what changed, the download link, and the three update steps (replace the folder, click reload on the extensions page, refresh LinkedIn).
 
 ## Not in the repository
 

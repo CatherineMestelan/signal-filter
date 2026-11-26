@@ -38,6 +38,8 @@
 }
 
 * { box-sizing: border-box; }
+/* "hidden" must beat the display:grid on .signup, or the download box shows before sign-up */
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -234,7 +236,7 @@ footer .wrap { padding-block: 28px; display: flex; flex-wrap: wrap; justify-cont
           </label>
           <label class="consent" for="consent">
             <input id="consent" type="checkbox" required>
-            <span>Email me the download link, new versions, and an occasional newsletter. Unsubscribe any time. See the <a href="privacy.html">privacy notice</a>.</span>
+            <span>You can email me when there's a new version or news about the extension. I can ask to be removed any time. See the <a href="privacy.html">privacy notice</a>.</span>
           </label>
           <div class="hp" aria-hidden="true"><label for="website">Leave empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
           <p class="error" id="error" role="alert" hidden></p>
@@ -251,7 +253,7 @@ footer .wrap { padding-block: 28px; display: flex; flex-wrap: wrap; justify-cont
             <li>Turn on <b>Developer mode</b>, click <b>Load unpacked</b> and pick the folder.</li>
             <li>Open LinkedIn and scroll. Click a grey bar to open a filtered post.</li>
           </ol>
-          <p class="note" id="inbox-note">We've also emailed you the link. When there's a new version, you'll get an email with what changed.</p>
+          <p class="note" id="inbox-note">When there's a new version, you'll get an email with the download and what changed.</p>
         </div>
       </div>
 
@@ -367,11 +369,12 @@ footer .wrap { padding-block: 28px; display: flex; flex-wrap: wrap; justify-cont
 
 <script>
 /*
- * CONFIG — fill these in after you set up your newsletter account (see SETUP.md).
- * signupUrl:   the "action" URL of your provider's HTML sign-up form.
- * emailField:  the name of its email input (Kit: "email_address",
- *              MailerLite: "fields[email]", Buttondown: "email").
- * extraFields: any hidden inputs the provider's form includes.
+ * CONFIG — where sign-ups are sent (see SETUP.md).
+ * signupUrl:   a Google Form's ".../formResponse" address (or any HTML form
+ *              action URL, e.g. a newsletter service's embed form).
+ * emailField:  the name of the email field: "entry.123456789" for a Google
+ *              Form (Kit: "email_address", MailerLite: "fields[email]").
+ * extraFields: any hidden inputs the form needs.
  * While signupUrl is empty the page runs in test mode: nothing is sent.
  */
 const CONFIG = {
@@ -404,7 +407,7 @@ const CONFIG = {
     form.hidden = true;
     done.hidden = false;
     if (testMode) {
-      document.getElementById('inbox-note').textContent = 'Test mode: the sign-up form isn’t connected to a newsletter service yet, so no email was saved or sent.';
+      document.getElementById('inbox-note').textContent = 'Test mode: sign-ups aren’t being saved yet.';
     }
     try { localStorage.setItem('sf-signed-up', '1'); } catch (e) {}
     done.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
