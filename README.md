@@ -57,4 +57,4 @@ If "posts seen" stays at 0, LinkedIn changed its markup. Update `POST_SELECTOR` 
 
 ## Limits
 
-It's pattern matching, not judgment: it will miss some junk and occasionally collapse a good post, which is why the default is Collapsed with a Show button. English rules only; posts in French, German, Italian or Arabic are mostly judged on formatting and reactions.
+It's pattern matching so it will miss some junk and occasionally collapse a good post, which is why the default is Collapsed with a Show button. English rules only; posts in French, German, Italian or Arabic are mostly judged on formatting and reactions.
