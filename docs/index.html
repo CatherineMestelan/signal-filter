@@ -378,8 +378,9 @@ footer .wrap { padding-block: 28px; display: flex; flex-wrap: wrap; justify-cont
  * While signupUrl is empty the page runs in test mode: nothing is sent.
  */
 const CONFIG = {
-  signupUrl: '',
-  emailField: 'email',
+  // Google Form "signal filter email list" (responses: forms.google.com)
+  signupUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSebI5a8CrPrYGmxWyK_5xyIImryESb8b1c8-6cSK3RYFvB9Sg/formResponse',
+  emailField: 'entry.1722651690',
   extraFields: {},
   zipUrl: 'signal-filter.zip',
   version: '2.0.1',
