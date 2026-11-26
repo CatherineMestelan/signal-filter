@@ -20,6 +20,9 @@ Takes about two minutes.
 4. LOAD THE EXTENSION
    Click "Load unpacked" and select the "signal-filter" folder
    (the one that contains manifest.json).
+   If you get "Manifest file is missing or unreadable", you picked a
+   folder one level too high: open it and pick the folder inside that
+   shows manifest.json.
 
 5. PIN IT
    Click the puzzle-piece icon in the toolbar and pin "Signal Filter for LinkedIn".

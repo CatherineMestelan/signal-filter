@@ -24,7 +24,10 @@ try {
     $files = if (Test-Path $path -PathType Container) { Get-ChildItem $path -Recurse -File } else { Get-Item $path }
     foreach ($f in $files) {
       $rel = $f.FullName.Substring($root.Length + 1).Replace('\', '/')
-      [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $f.FullName, "signal-filter/$rel") | Out-Null
+      # Files sit at the top of the zip: Windows "Extract All" and macOS both
+      # unpack into a folder named after the zip, so a second folder inside
+      # would leave manifest.json one level too deep for "Load unpacked".
+      [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $f.FullName, $rel) | Out-Null
     }
   }
 } finally {
