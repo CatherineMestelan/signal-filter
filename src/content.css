@@ -1,0 +1,96 @@
+/*
+ * LinkedIn Signal Filter
+ * Everything is driven by data-lsf* attributes on LinkedIn's own elements;
+ * the extension adds no elements inside the feed. The grey bar and the
+ * Signal tag are ::before pseudo-elements.
+ */
+
+/* Collapsed: the post becomes a one-line bar; click it to open the post. */
+[data-lsf="collapsed"] > * {
+  display: none !important;
+}
+[data-lsf="collapsed"] {
+  min-height: 0 !important;
+  padding: 0 !important;
+  cursor: pointer;
+}
+[data-lsf="collapsed"]::before,
+[data-lsf="dimmed"]::before {
+  content: attr(data-lsf-label) "   \00b7   Show";
+  display: block;
+  padding: 8px 14px;
+  font: 13px/1.35 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  color: #666;
+  background: rgba(0, 0, 0, 0.03);
+  border-radius: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-lsf="collapsed"]:hover::before {
+  color: #0a66c2;
+}
+
+/* Dimmed: faded until hovered. */
+[data-lsf="dimmed"]::before {
+  content: attr(data-lsf-label);
+}
+[data-lsf="dimmed"] > * {
+  opacity: 0.18;
+  filter: grayscale(1);
+  transition: opacity 0.15s ease;
+}
+[data-lsf="dimmed"]:hover > * {
+  opacity: 1;
+  filter: none;
+}
+
+/* Removed: zero height instead of display:none, so LinkedIn's own
+   scroll tracking still sees the post. */
+[data-lsf="hidden"] {
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+}
+
+/* High-signal posts: thin green edge and a small tag. */
+[data-lsf="value"] {
+  box-shadow: inset 3px 0 0 #2e8b57 !important;
+}
+[data-lsf="value"]::before {
+  content: "Signal";
+  display: inline-block;
+  margin: 8px 0 0 14px;
+  padding: 1px 8px;
+  font: 600 11px/1.6 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  color: #2e7d4f;
+  background: rgba(46, 139, 87, 0.1);
+  border-radius: 999px;
+}
+
+/* Hidden comments (muted person or empty comment). */
+[data-lsf-comment] {
+  display: none !important;
+}
+
+/* Reasons tooltip (lives outside LinkedIn's app root). */
+.lsf-tip {
+  position: fixed;
+  z-index: 2147483647;
+  max-width: 420px;
+  padding: 8px 10px;
+  font: 12px/1.45 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  white-space: pre-line;
+  color: #fff;
+  background: rgba(20, 20, 20, 0.92);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+/* LinkedIn's own dark theme */
+html.theme--dark [data-lsf="collapsed"]::before,
+html.theme--dark [data-lsf="dimmed"]::before { color: #aaa; background: rgba(255, 255, 255, 0.05); }
+html.theme--dark [data-lsf="value"]::before { color: #7fd1a1; background: rgba(127, 209, 161, 0.12); }

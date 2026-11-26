@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Signal Filter for LinkedIn</title>
+<meta name="description" content="A free browser extension that folds away story posts, engagement bait, AI phrasing and jokes in your LinkedIn feed, and keeps jobs, career news and real data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: two-column hero (pitch + sign-up | a live-looking feed with posts folded away), then plain reference sections. */
+:root {
+  --paper: #f1f4f1;
+  --card: #ffffff;
+  --ink: #16211c;
+  --muted: #5a6761;
+  --line: #d6ddd8;
+  --fold: #e6ebe7;
+  --signal: #1d7a4b;
+  --signal-ink: #ffffff;
+  --signal-soft: rgba(29, 122, 75, 0.1);
+  --warn: #9a3b22;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f1513; --card: #171f1b; --ink: #e4ebe7; --muted: #98a59e; --line: #29342f; --fold: #1d2622;
+    --signal: #5cbf8a; --signal-ink: #0c1310; --signal-soft: rgba(92, 191, 138, 0.13); --warn: #f0a08a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f1513; --card: #171f1b; --ink: #e4ebe7; --muted: #98a59e; --line: #29342f; --fold: #1d2622;
+  --signal: #5cbf8a; --signal-ink: #0c1310; --signal-soft: rgba(92, 191, 138, 0.13); --warn: #f0a08a; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.6 var(--body);
+}
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.08; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+.label {
+  font: 500 12px/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* header */
+header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 22px; }
+.mark { display: flex; align-items: baseline; gap: 8px; text-decoration: none; }
+.mark b { font: 800 20px/1 var(--display); letter-spacing: -0.01em; }
+.mark span { font: 400 13px/1 var(--mono); color: var(--muted); }
+header nav { display: flex; gap: 20px; font-size: 14px; }
+header nav a { text-decoration: none; color: var(--muted); }
+header nav a:hover { color: var(--ink); }
+
+/* hero */
+.hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: start; padding-block: 40px 72px; }
+.hero h1 { font-size: clamp(40px, 6vw, 68px); font-weight: 800; letter-spacing: -0.025em; }
+.lede { margin-top: 20px; font-size: 19px; max-width: 34em; color: var(--muted); }
+.lede strong { color: var(--ink); font-weight: 600; }
+
+.signup {
+  margin-top: 32px;
+  max-width: 460px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+  display: grid;
+  gap: 14px;
+}
+.signup label.field { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row input[type="email"] { flex: 1 1 220px; min-width: 0; }
+input[type="email"] {
+  font: 16px var(--body);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+input[type="email"]:focus-visible, button:focus-visible, a:focus-visible, input[type="checkbox"]:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+.btn {
+  font: 600 16px var(--body);
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 18px;
+  background: var(--signal);
+  color: var(--signal-ink);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn:hover { filter: brightness(1.07); }
+.btn[disabled] { opacity: 0.6; cursor: progress; }
+.consent { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.consent input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--signal); }
+.fine { font-size: 13px; color: var(--muted); }
+.error { font-size: 14px; color: var(--warn); }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.done h2 { font-size: 28px; }
+.done ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; }
+.done code { font: 13px var(--mono); background: var(--fold); padding: 1px 5px; border-radius: 4px; }
+.done .note { font-size: 13px; color: var(--muted); }
+
+/* the demo feed */
+.feed { display: grid; gap: 10px; }
+.feed .label { margin-bottom: 4px; }
+.post {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: grid;
+  gap: 10px;
+}
+.who { display: flex; align-items: center; gap: 10px; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--fold); flex: none; display: grid; place-items: center; font: 600 13px var(--body); color: var(--muted); }
+.who b { display: block; font-size: 14px; }
+.who small { display: block; font-size: 12px; color: var(--muted); }
+.post p { font-size: 14.5px; line-height: 1.55; }
+.tag { justify-self: start; font: 600 11px/1.6 var(--body); color: var(--signal); background: var(--signal-soft); border-radius: 999px; padding: 1px 9px; }
+.post.kept { box-shadow: inset 3px 0 0 var(--signal); }
+.folded {
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--fold);
+  border-radius: 10px;
+  padding: 9px 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+.folded span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.folded span:last-child { flex: none; }
+.comments-note { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+
+/* sections */
+section.block { border-top: 1px solid var(--line); }
+section.block .wrap { padding-block: 64px; display: grid; gap: 28px; }
+section.block h2 { font-size: clamp(28px, 3.6vw, 40px); font-weight: 800; letter-spacing: -0.02em; max-width: 20em; }
+.intro { color: var(--muted); max-width: 42em; font-size: 17px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 32px; }
+.grid h3 { font-size: 19px; font-weight: 600; margin-bottom: 8px; }
+.grid p { color: var(--muted); font-size: 15px; }
+.phrases { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.phrases li { font: 13px/1.5 var(--mono); color: var(--ink); }
+.phrases li::before { content: "\201C"; color: var(--muted); }
+.phrases li::after { content: "\201D"; color: var(--muted); }
+
+.keep { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.keep div { border-top: 3px solid var(--signal); padding-top: 12px; }
+.keep b { display: block; margin-bottom: 4px; }
+.keep span { color: var(--muted); font-size: 15px; }
+
+.faq { display: grid; gap: 0; max-width: 760px; }
+.faq details { border-bottom: 1px solid var(--line); padding-block: 16px; }
+.faq summary { cursor: pointer; font-weight: 600; font-size: 17px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::after { content: "+"; font: 400 20px/1 var(--mono); color: var(--muted); }
+.faq details[open] summary::after { content: "\2212"; }
+.faq details p { margin-top: 10px; color: var(--muted); max-width: 40em; }
+
+footer { border-top: 1px solid var(--line); }
+footer .wrap { padding-block: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .hero .wrap { grid-template-columns: 1fr; gap: 40px; padding-block: 16px 56px; }
+  .grid { grid-template-columns: 1fr; }
+  .keep { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  header nav { display: none; }
+}
+@media (max-width: 480px) {
+  .keep { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .folded { animation: fold-in 0.5s ease both; }
+  .feed > :nth-child(3) { animation-delay: 0.15s; }
+  .feed > :nth-child(5) { animation-delay: 0.3s; }
+  @keyframes fold-in { from { opacity: 0.4; transform: scaleY(0.6); } to { opacity: 1; transform: none; } }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="mark" href="#top"><b>Signal Filter</b><span>for LinkedIn</span></a>
+    <nav aria-label="Page">
+      <a href="#filters">What it filters</a>
+      <a href="#keeps">What it keeps</a>
+      <a href="#faq">Questions</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Your LinkedIn feed, minus the posts you'd scroll past anyway.</h1>
+        <p class="lede">A free browser extension that folds away <strong>story posts, engagement bait, AI phrasing and people trying to be funny</strong>. Job posts, career news and anything with real numbers stay where they are.</p>
+
+        <form class="signup" id="signup" novalidate>
+          <label class="field" for="email">Get the extension
+            <span class="row">
+              <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+              <button class="btn" id="submit" type="submit">Send me the download</button>
+            </span>
+          </label>
+          <label class="consent" for="consent">
+            <input id="consent" type="checkbox" required>
+            <span>Email me the download link, new versions, and an occasional newsletter. Unsubscribe any time. See the <a href="privacy.html">privacy notice</a>.</span>
+          </label>
+          <div class="hp" aria-hidden="true"><label for="website">Leave empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+          <p class="error" id="error" role="alert" hidden></p>
+          <p class="fine">Free. Works in Chrome, Edge, Brave and Arc on a computer.</p>
+        </form>
+
+        <div class="signup done" id="done" hidden>
+          <h2>You're in.</h2>
+          <a class="btn" id="download" href="signal-filter.zip" download>Download signal-filter.zip</a>
+          <p class="note" id="download-meta">Version 2.0.1 · 24 KB · Install guide included</p>
+          <ol>
+            <li>Unzip it and keep the <code>signal-filter</code> folder somewhere permanent.</li>
+            <li>Open <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>).</li>
+            <li>Turn on <b>Developer mode</b>, click <b>Load unpacked</b> and pick the folder.</li>
+            <li>Open LinkedIn and scroll. Click a grey bar to open a filtered post.</li>
+          </ol>
+          <p class="note" id="inbox-note">We've also emailed you the link. When there's a new version, you'll get an email with what changed.</p>
+        </div>
+      </div>
+
+      <div class="feed" aria-label="Example of a filtered feed">
+        <p class="label">Your feed, with the filter on</p>
+        <div class="folded"><span>Filtered · Engagement bait — "Comment GUIDE and I'll send it to you"</span><span>Show</span></div>
+        <article class="post kept">
+          <span class="tag">Signal</span>
+          <div class="who"><div class="avatar" aria-hidden="true">PA</div><div><b>Private banking recruiter</b><small>Geneva · 2h</small></div></div>
+          <p>We're hiring a credit analyst for our Lombard lending desk in Geneva. 2+ years in private banking, French and English. Apply via the link below.</p>
+        </article>
+        <div class="folded"><span>Filtered · Personal story — "He came to Dubai knowing absolutely nobody."</span><span>Show</span></div>
+        <article class="post">
+          <div class="who"><div class="avatar" aria-hidden="true">MS</div><div><b>Macro strategist</b><small>Zurich · 5h</small></div></div>
+          <p>The ECB held at 2.00%. Markets had priced a 15% chance of a cut, so Bund yields moved 3 bps. Staff projections now see 2027 core inflation at 1.8%.</p>
+          <p class="comments-note">4 empty comments hidden ("Great insights!", "🔥🔥")</p>
+        </article>
+        <div class="folded"><span>Filtered · Trying to be funny — "POV: you said 'quick question' at 4:59 on a Friday 😂"</span><span>Show</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="filters">
+    <div class="wrap">
+      <h2>What gets folded away</h2>
+      <p class="intro">Each filtered post shrinks to a one-line grey bar that says why. Click it to read the post anyway. You choose how strict it is, and switch any category off.</p>
+      <div class="grid">
+        <div>
+          <h3>Story posts</h3>
+          <p>The anecdote with a moral at the end.</p>
+          <ul class="phrases"><li>It started with a pair of car keys.</li><li>During my time at McKinsey…</li><li>I woke up to 7,000 followers</li></ul>
+        </div>
+        <div>
+          <h3>Engagement bait</h3>
+          <p>Posts written to farm comments and reposts.</p>
+          <ul class="phrases"><li>Agree?</li><li>Comment PROMPTS and I'll send it</li><li>♻️ Repost to help your network</li></ul>
+        </div>
+        <div>
+          <h3>Trying to be funny</h3>
+          <p>Meme formats, laughing emoji, and posts whose top reaction is 😆.</p>
+          <ul class="phrases"><li>POV:</li><li>Nobody: / Absolutely nobody:</li><li>Recruiter: … Me: …</li></ul>
+        </div>
+        <div>
+          <h3>AI phrasing</h3>
+          <p>The tells of a post nobody actually wrote.</p>
+          <ul class="phrases"><li>In today's fast-paced world</li><li>It's not about X, it's about Y</li><li>Let that sink in</li></ul>
+        </div>
+        <div>
+          <h3>Attention farming</h3>
+          <p>Hot takes built for reach.</p>
+          <ul class="phrases"><li>Unpopular opinion</li><li>Nobody teaches you this</li><li>I know this will annoy some people</li></ul>
+        </div>
+        <div>
+          <h3>Slop formatting</h3>
+          <p>One sentence per line, 𝗳𝗮𝗸𝗲 𝗯𝗼𝗹𝗱 text, emoji bullets, walls of hashtags, "Ultimate PDF Guide" lead magnets.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="keeps">
+    <div class="wrap">
+      <h2>What always stays</h2>
+      <div class="keep">
+        <div><b>Job openings</b><span>Even when the post itself is written badly.</span></div>
+        <div><b>Career news</b><span>Promotions, new roles, awards, farewells.</span></div>
+        <div><b>Real data</b><span>Figures, rates, regulations, technical detail.</span></div>
+        <div><b>Primary sources</b><span>Papers, regulators, central banks, code.</span></div>
+      </div>
+      <p class="intro">It also cleans up comments: empty ones like "Congrats!" and emoji-only replies are hidden, and the extension lists the people who comment on everything so you can mute them with one click.</p>
+    </div>
+  </section>
+
+  <section class="block" id="faq">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Does it send my LinkedIn data anywhere?</summary>
+          <p>No. The extension runs entirely in your browser. It reads the posts on the page to decide what to fold away and keeps your settings on your computer. The only thing we receive is the email address you type above.</p>
+        </details>
+        <details>
+          <summary>Does it post, like or click anything for me?</summary>
+          <p>No. It only changes what your own screen shows. Turn it off from its popup and LinkedIn looks exactly as before.</p>
+        </details>
+        <details>
+          <summary>How do updates work?</summary>
+          <p>LinkedIn changes its pages now and then, so the filter gets updates. You'll get an email with the new download. Replace the old folder, click reload on the extensions page, and you're done. Your settings are kept.</p>
+        </details>
+        <details>
+          <summary>Why does it need Developer mode?</summary>
+          <p>The extension is installed straight from the folder you download rather than from the Chrome Web Store. Developer mode is the Chrome switch that allows that. Chrome may show a reminder about it, which is expected.</p>
+        </details>
+        <details>
+          <summary>Does it work on my phone?</summary>
+          <p>No. Phone browsers and the LinkedIn app don't run extensions. It works in Chrome, Edge, Brave and Arc on Windows and Mac.</p>
+        </details>
+        <details>
+          <summary>Does it understand other languages?</summary>
+          <p>Its phrase rules are in English. Posts in other languages are still judged on formatting, emoji, hashtags and reactions.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Signal Filter for LinkedIn is an independent project, not made by or affiliated with LinkedIn.</span>
+    <a href="privacy.html">Privacy notice</a>
+  </div>
+</footer>
+
+<script>
+/*
+ * CONFIG — fill these in after you set up your newsletter account (see SETUP.md).
+ * signupUrl:   the "action" URL of your provider's HTML sign-up form.
+ * emailField:  the name of its email input (Kit: "email_address",
+ *              MailerLite: "fields[email]", Buttondown: "email").
+ * extraFields: any hidden inputs the provider's form includes.
+ * While signupUrl is empty the page runs in test mode: nothing is sent.
+ */
+const CONFIG = {
+  signupUrl: '',
+  emailField: 'email',
+  extraFields: {},
+  zipUrl: 'signal-filter.zip',
+  version: '2.0.1',
+  zipSize: '24 KB',
+};
+
+(function () {
+  const form = document.getElementById('signup');
+  const email = document.getElementById('email');
+  const consent = document.getElementById('consent');
+  const error = document.getElementById('error');
+  const submit = document.getElementById('submit');
+  const done = document.getElementById('done');
+
+  const dl = document.getElementById('download');
+  dl.href = CONFIG.zipUrl;
+  document.getElementById('download-meta').textContent = `Version ${CONFIG.version} · ${CONFIG.zipSize} · Install guide included`;
+
+  function showError(msg) {
+    error.textContent = msg;
+    error.hidden = false;
+  }
+
+  function showDone(testMode) {
+    form.hidden = true;
+    done.hidden = false;
+    if (testMode) {
+      document.getElementById('inbox-note').textContent = 'Test mode: the sign-up form isn’t connected to a newsletter service yet, so no email was saved or sent.';
+    }
+    try { localStorage.setItem('sf-signed-up', '1'); } catch (e) {}
+    done.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // Returning visitors who already signed up go straight to the download.
+  try { if (localStorage.getItem('sf-signed-up') === '1') showDone(false); } catch (e) {}
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    error.hidden = true;
+    const value = email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) return showError('Enter a full email address, like name@example.com.');
+    if (!consent.checked) return showError('Tick the box so we can email you the download and updates.');
+    if (document.getElementById('website').value) return showDone(false); // bot trap: pretend success
+
+    if (!CONFIG.signupUrl) return showDone(true);
+
+    // Post to the provider through a hidden frame so this page stays put.
+    submit.disabled = true;
+    submit.textContent = 'Sending…';
+    let frame = document.getElementById('signup-frame');
+    if (!frame) {
+      frame = document.createElement('iframe');
+      frame.name = frame.id = 'signup-frame';
+      frame.hidden = true;
+      document.body.append(frame);
+    }
+    const out = document.createElement('form');
+    out.method = 'POST';
+    out.action = CONFIG.signupUrl;
+    out.target = 'signup-frame';
+    out.hidden = true;
+    const fields = Object.assign({}, CONFIG.extraFields, { [CONFIG.emailField]: value });
+    for (const [name, val] of Object.entries(fields)) {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = name;
+      input.value = val;
+      out.append(input);
+    }
+    document.body.append(out);
+    let finished = false;
+    const finish = () => { if (!finished) { finished = true; out.remove(); showDone(false); } };
+    frame.addEventListener('load', finish, { once: true });
+    setTimeout(finish, 5000);
+    out.submit();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+SIGNAL FILTER FOR LINKEDIN — INSTALL GUIDE
+==========================================
+
+Works in Google Chrome, Microsoft Edge, Brave and Arc on a computer.
+Takes about two minutes.
+
+
+1. UNZIP
+   Unzip the file you downloaded. You get a folder called "signal-filter".
+   Move it somewhere permanent, e.g. your Documents folder.
+   (If you delete or move the folder later, the extension stops working.)
+
+2. OPEN THE EXTENSIONS PAGE
+   Chrome / Brave / Arc: type  chrome://extensions  in the address bar.
+   Edge: type  edge://extensions
+
+3. TURN ON DEVELOPER MODE
+   Switch on "Developer mode" (top right in Chrome, left side in Edge).
+
+4. LOAD THE EXTENSION
+   Click "Load unpacked" and select the "signal-filter" folder
+   (the one that contains manifest.json).
+
+5. PIN IT
+   Click the puzzle-piece icon in the toolbar and pin "Signal Filter for LinkedIn".
+
+6. OPEN LINKEDIN
+   Go to linkedin.com and scroll. Click the extension icon: "posts seen"
+   counts up and filtered posts show as a grey one-line bar.
+   Click a grey bar to open the post anyway.
+
+
+UPDATING TO A NEW VERSION
+-------------------------
+When you get an email about a new version:
+  1. Download the new zip and unzip it.
+  2. Replace the old "signal-filter" folder with the new one (same place).
+  3. Go to chrome://extensions and click the circular reload arrow on
+     "Signal Filter for LinkedIn".
+  4. Refresh LinkedIn.
+Your settings and muted people are kept.
+
+
+TROUBLESHOOTING
+---------------
+"posts seen" stays at 0   LinkedIn changed its page. Check your inbox for
+                          an update, or reply to the last email.
+Feed stops loading        Turn the extension off in its popup, refresh,
+                          and let us know.
+Chrome shows a warning    Chrome reminds you about extensions installed
+about developer mode      in developer mode. That's expected; click away.
+
+
+PRIVACY
+-------
+The extension runs entirely in your browser. It reads the posts on the
+LinkedIn page to decide what to collapse, and keeps your settings and a
+count of frequent commenters on your own computer. Nothing is sent to us
+or anyone else.

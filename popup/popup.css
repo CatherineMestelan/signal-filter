@@ -1,0 +1,83 @@
+:root {
+  --fg: #1d2226;
+  --muted: #666;
+  --line: #e6e6e6;
+  --accent: #0a66c2;
+  --good: #2e7d4f;
+  --bad: #b3261e;
+  --bg: #fff;
+  --soft: #f4f2ee;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --fg: #e9e9e9; --muted: #a0a0a0; --line: #38434f; --accent: #71b7fb; --good: #7fd1a1; --bad: #f2a29b; --bg: #1b1f23; --soft: #26303a; }
+}
+
+* { box-sizing: border-box; }
+body {
+  width: 340px;
+  margin: 0;
+  padding: 14px 16px 10px;
+  font: 13px/1.4 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+body.off section, body.off details, body.off .top { opacity: 0.45; }
+
+header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+h1 { margin: 0; font-size: 16px; }
+h2 { margin: 12px 0 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+section { border-top: 1px solid var(--line); padding-bottom: 6px; }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px 0 4px; border: 0; }
+.stats div { background: var(--soft); border-radius: 8px; padding: 8px; text-align: center; }
+.stats b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+.stats span { font-size: 11px; color: var(--muted); }
+.top { margin: 4px 0 8px; font-size: 12px; color: var(--muted); min-height: 1em; }
+
+label { display: block; margin: 5px 0; cursor: pointer; }
+label em { display: block; margin-left: 22px; font-style: normal; font-size: 11.5px; color: var(--muted); }
+label.block { margin: 8px 0; }
+input[type="checkbox"] { margin: 0 6px 0 0; vertical-align: -2px; accent-color: var(--accent); }
+textarea {
+  display: block; width: 100%; margin-top: 4px; padding: 6px 8px;
+  font: 12px/1.4 inherit; font-family: inherit; color: var(--fg);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 6px; resize: vertical;
+}
+
+.slider { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+.slider input { flex: 1; accent-color: var(--accent); }
+.hint { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+
+.seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { flex: 1; padding: 6px 0; font: inherit; color: var(--fg); background: transparent; border: 0; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--accent); color: #fff; font-weight: 600; }
+
+details { border-top: 1px solid var(--line); padding: 8px 0; }
+summary { cursor: pointer; font-weight: 600; }
+
+.tester-out .verdict { margin-top: 8px; font-weight: 600; }
+.verdict.slop { color: var(--bad); }
+.verdict.value { color: var(--good); }
+.tester-out ul { margin: 4px 0 0; padding-left: 16px; font-size: 12px; }
+.tester-out li.slop { color: var(--bad); }
+.tester-out li.value { color: var(--good); }
+
+h2 small { font-weight: 400; text-transform: none; letter-spacing: 0; }
+.people { list-style: none; margin: 4px 0 6px; padding: 0; }
+.people li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.people li.empty { display: block; color: var(--muted); font-size: 12px; border: 0; }
+.people .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.people .n { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.people .mute { padding: 2px 10px; font: inherit; font-size: 12px; color: var(--accent); background: transparent; border: 1px solid var(--accent); border-radius: 999px; cursor: pointer; }
+.people .mute.on { color: #fff; background: var(--accent); }
+.link { padding: 0; font: inherit; font-size: 12px; color: var(--muted); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+
+footer { border-top: 1px solid var(--line); padding-top: 8px; font-size: 11px; color: var(--muted); }
+
+.switch { position: relative; width: 38px; height: 22px; margin: 0; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch span { position: absolute; inset: 0; background: var(--line); border-radius: 999px; transition: 0.15s; }
+.switch span::before { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: 0.15s; }
+.switch input:checked + span { background: var(--accent); }
+.switch input:checked + span::before { transform: translateX(16px); }

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Signal Filter for LinkedIn</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <h1>Signal Filter</h1>
+    <label class="switch" title="Turn filtering on or off">
+      <input type="checkbox" id="enabled" />
+      <span></span>
+    </label>
+  </header>
+
+  <section class="stats">
+    <div><b id="stat-filtered">0</b><span>posts filtered</span></div>
+    <div><b id="stat-seen">0</b><span>posts seen</span></div>
+    <div><b id="stat-comments">0</b><span>comments hidden</span></div>
+  </section>
+  <p class="top" id="stat-top"></p>
+
+  <section>
+    <h2>Strictness</h2>
+    <div class="seg" id="strictness">
+      <button data-v="strict">Strict</button>
+      <button data-v="balanced">Balanced</button>
+      <button data-v="lenient">Lenient</button>
+    </div>
+    <p class="hint" id="strictness-hint"></p>
+
+    <h2>Filtered posts are</h2>
+    <div class="seg" id="mode">
+      <button data-v="collapse">Collapsed</button>
+      <button data-v="dim">Dimmed</button>
+      <button data-v="hide">Removed</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Catch</h2>
+    <label><input type="checkbox" data-cat="story" /> Personal story posts <em>"He came to Dubai knowing nobody." "It started with a pair of car keys."</em></label>
+    <label><input type="checkbox" data-cat="attentionFarming" /> Lesson stories and attention farming <em>"During my time at McKinsey…", "unpopular opinion", "nobody teaches you this"</em></label>
+    <label><input type="checkbox" data-cat="engagementBait" /> Engagement bait <em>"Agree?", "comment YES", "♻️ repost", PDF-guide lead magnets</em></label>
+    <label><input type="checkbox" data-cat="humor" /> People trying to be funny <em>😂, "lol", "POV:", meme dialogues, mostly 😆 reactions</em></label>
+    <label><input type="checkbox" data-cat="aiSlop" /> AI-written phrasing <em>"in today's fast-paced world", "it's not X, it's Y"</em></label>
+    <label><input type="checkbox" data-cat="formatting" /> Slop formatting <em>one line per sentence, fake 𝗯𝗼𝗹𝗱, emoji bullets, hashtag walls</em></label>
+    <label><input type="checkbox" id="hidePromoted" /> Promoted posts</label>
+    <label><input type="checkbox" id="hideSuggested" /> "Suggested" posts</label>
+    <label><input type="checkbox" id="hidePolls" /> Polls</label>
+  </section>
+
+  <section>
+    <h2>Always keep</h2>
+    <label><input type="checkbox" id="keepHiring" /> Job openings</label>
+    <label><input type="checkbox" id="keepCareerNews" /> Career news <em>promotions, new jobs, awards, farewells</em></label>
+    <label><input type="checkbox" id="highlightValue" /> Tag high-signal posts</label>
+  </section>
+
+  <section>
+    <h2>Posts there because someone liked or commented</h2>
+    <div class="seg" id="socialActivityMode">
+      <button data-v="normal">Judge normally</button>
+      <button data-v="strict">Only if useful</button>
+      <button data-v="hide">Hide all</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Comments</h2>
+    <label><input type="checkbox" id="hideLowEffortComments" /> Hide empty comments <em>"Great insights!", "Congrats!", "Well said 👏", emoji-only</em></label>
+    <h2>Frequent commenters <small id="people-since"></small></h2>
+    <p class="hint">Mute someone to hide their comments and the posts that show up because they liked or commented on them.</p>
+    <ol id="people" class="people"></ol>
+    <div id="muted-wrap" hidden>
+      <h2>Muted</h2>
+      <ol id="muted" class="people"></ol>
+    </div>
+    <button type="button" class="link" id="people-reset">Reset counts</button>
+  </section>
+
+  <details>
+    <summary>Keywords and people</summary>
+    <label class="block">Always hide posts mentioning <small>(one per line)</small>
+      <textarea id="mutedKeywords" rows="3" placeholder="crypto&#10;web3"></textarea></label>
+    <label class="block">Always keep posts mentioning
+      <textarea id="boostedKeywords" rows="3" placeholder="private equity&#10;asset management"></textarea></label>
+    <label class="block">Always show posts by
+      <textarea id="alwaysShowAuthors" rows="2"></textarea></label>
+    <label class="block">Always hide posts by
+      <textarea id="alwaysHideAuthors" rows="2"></textarea></label>
+  </details>
+
+  <details>
+    <summary>Test a post</summary>
+    <textarea id="tester" rows="6" placeholder="Paste any post to see what the filter thinks of it"></textarea>
+    <div id="tester-out" class="tester-out"></div>
+  </details>
+
+  <footer>Runs on your machine. No post text leaves your browser.</footer>
+
+  <script src="../src/scorer.js"></script>
+  <script src="../src/settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

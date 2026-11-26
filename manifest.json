@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Signal Filter for LinkedIn",
+  "version": "2.0.1",
+  "description": "Hides AI slop, engagement bait and attention-farming posts on LinkedIn. Keeps the posts worth reading. Runs entirely on your machine.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://www.linkedin.com/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.linkedin.com/*"],
+      "js": ["src/scorer.js", "src/settings.js", "src/content.js"],
+      "css": ["src/content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Signal Filter for LinkedIn",
+    "default_popup": "popup/popup.html"
+  },
+  "browser_specific_settings": {
+    "gecko": { "id": "linkedin-signal-filter@local", "strict_min_version": "121.0" }
+  }
+}
