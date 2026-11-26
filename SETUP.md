@@ -1,6 +1,6 @@
 # Launching the landing page
 
-The website is the `docs/` folder: `index.html` (landing page), `privacy.html`, and `signal-filter.zip` (built by `build.ps1`). GitHub Pages publishes it straight from this repository.
+The website is the `docs/` folder: `index.html` (landing page) and `signal-filter.zip` (built by `build.ps1`). GitHub Pages publishes it straight from this repository.
 
 ## 1. Where the emails go: a Google Form
 
@@ -23,11 +23,7 @@ Until `signupUrl` is filled in, the page runs in test mode: it shows the downloa
 
 To read the sign-ups: open the form → **Responses** (or **Link to Sheets** for a spreadsheet).
 
-## 3. Fill in the privacy notice
-
-Replace the highlighted `[…]` placeholders in `docs/privacy.html`: your name, city and country, and a contact email.
-
-## 4. Publish the changes
+## 3. Publish the changes
 
 Commit and push. GitHub Pages republishes the `docs` folder within a minute or two (Settings → Pages shows the address and the last deploy).
 
